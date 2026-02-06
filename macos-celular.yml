@@ -1,0 +1,34 @@
+name: macOS no Celular
+on: workflow_dispatch
+
+jobs:
+  run-macos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aumentar Espaço em Disco
+        run: |
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf "/usr/local/share/boost"
+
+      - name: Instalar Ngrok
+        run: |
+          curl -s https://ngrok-agent.s3.amazonaws.com/ngrok.asc | sudo tee /etc/apt/trusted.gpg.d/ngrok.asc >/dev/null
+          echo "deb https://ngrok-agent.s3.amazonaws.com buster main" | sudo tee /etc/apt/sources.list.d/ngrok.list
+          sudo apt update && sudo apt install ngrok
+
+      - name: Configurar Túnel
+        run: ngrok config add-authtoken SEU_TOKEN_AQUI
+
+      - name: Rodar macOS (Download do Vídeo)
+        run: |
+          # O comando do vídeo adaptado para gerar tela via VNC
+          docker run -d \
+            --device /dev/kvm \
+            -p 5900:5900 \
+            -e "DISPLAY=:0" \
+            sickcodes/docker-osx:auto
+
+      - name: Abrir Túnel para Celular
+        run: ngrok tcp 5900
+        
